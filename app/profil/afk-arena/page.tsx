@@ -1,8 +1,15 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import { getGame } from "@/lib/games";
 
-export default function AfkArenaProfilePage() {
+export default async function AfkArenaProfilePage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/connexion");
+
   const game = getGame("afk-arena");
   if (!game) notFound();
 
@@ -27,7 +34,8 @@ export default function AfkArenaProfilePage() {
       <section>
         <p className="muted">
           Aucun héros pour l&rsquo;instant. Le bouton d&rsquo;import de captures
-          arrivera avec la reconnaissance de hero box.
+          arrivera avec la reconnaissance de hero box. La table
+          <code> roster_entries </code> est déjà prête à les recevoir.
         </p>
       </section>
     </div>

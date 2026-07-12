@@ -65,3 +65,32 @@ Validé contre les exemples officiels du CDN. Aussi : `baseIconUrl`,
   l'écran de détail du héros. À intégrer dans la stratégie de reconnaissance.
 
 Projet communautaire, non affilié à Lilith Games.
+
+## Comptes + base de données (Supabase)
+
+L'auth et la persistance passent par Supabase (Postgres + Auth + Storage).
+
+### Mise en place
+
+1. Créer un projet sur supabase.com (gratuit).
+2. Dans SQL Editor, exécuter le contenu de `supabase/schema.sql`
+   (tables profiles / game_profiles / roster_entries + RLS).
+3. Récupérer l'URL et la clé anon dans Project Settings -> API.
+4. Local : copier `.env.local.example` en `.env.local` et renseigner
+   `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+5. Vercel : ajouter ces deux variables dans Settings -> Environment Variables,
+   puis redéployer.
+6. Pour tester vite sans email : Authentication -> Providers -> Email,
+   désactiver « Confirm email » (à réactiver plus tard).
+
+### Ce qui est branché
+
+- `/connexion` : inscription et connexion par email + mot de passe.
+- Session rafraîchie via `middleware.ts` (helper `lib/supabase/middleware.ts`).
+- `/profil` et `/profil/afk-arena` : protégés, redirigent vers `/connexion`.
+- Pseudo enregistré dans `profiles` (preuve de persistance de bout en bout).
+- Clients Supabase : `lib/supabase/client.ts` (navigateur),
+  `lib/supabase/server.ts` (Server Components / actions).
+
+La table `roster_entries` est prête pour la prochaine pipeline (reconnaissance
+de hero box).
